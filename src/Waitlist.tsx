@@ -4,7 +4,7 @@ export default function Waitlist() {
   const [email, setEmail] = useState('')
   const [consent, setConsent] = useState(false)
   const [state, setState] = useState<'idle' | 'pending' | 'success' | 'error'>('idle')
-  const endpoint = import.meta.env.VITE_WAITLIST_ENDPOINT || (import.meta.env.DEV ? '/api/waitlist' : '')
+  const endpoint = import.meta.env.VITE_WAITLIST_ENDPOINT || (import.meta.env.DEV ? '/api/waitlist' : 'https://formspree.io/f/xnpvowvq')
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
     if (!consent || state === 'pending') return
@@ -26,3 +26,4 @@ export default function Waitlist() {
     {state === 'error' && <p role="alert" className="mt-3 text-sm text-[#ddd]">{endpoint ? 'Не удалось отправить заявку. Попробуйте ещё раз.' : 'Регистрация пока не открыта. Попробуйте позже.'}</p>}
   </form>
 }
+
