@@ -1,0 +1,19 @@
+<svg preserveAspectRatio="none" overflow="visible" style="display: block;" width="513.842" height="1299.24" viewBox="0 0 513.842 1299.24" fill="none" xmlns="http://www.w3.org/2000/svg">
+<g id="Group 1" filter="url(#filter0_f_0_4)">
+<g id="Ellipse 1" filter="url(#filter1_f_0_4)">
+<ellipse cx="256.921" cy="649.621" rx="156.921" ry="549.621" fill="white"/>
+</g>
+</g>
+<defs>
+<filter id="filter0_f_0_4" x="-2.23669e-06" y="-2.36272e-06" width="513.842" height="1299.24" filterUnits="userSpaceOnUse" color-interpolation-filters="sRGB">
+<feFlood flood-opacity="0" result="BackgroundImageFix"/>
+<feBlend mode="normal" in="SourceGraphic" in2="BackgroundImageFix" result="shape"/>
+<feGaussianBlur stdDeviation="50" result="effect1_foregroundBlur_0_4"/>
+</filter>
+<filter id="filter1_f_0_4" x="-2.23669e-06" y="-2.36272e-06" width="513.842" height="1299.24" filterUnits="userSpaceOnUse" color-interpolation-filters="sRGB">
+<feFlood flood-opacity="0" result="BackgroundImageFix"/>
+<feBlend mode="normal" in="SourceGraphic" in2="BackgroundImageFix" result="shape"/>
+<feGaussianBlur stdDeviation="50" result="effect1_foregroundBlur_0_4"/>
+</filter>
+</defs>
+</svg>

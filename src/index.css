@@ -1,0 +1,120 @@
+@import url('https://fonts.googleapis.com/css2?family=Onest:wght@400..700&display=swap');
+@import 'tailwindcss';
+
+@font-face {
+  font-family: 'Onest:Medium';
+  src: url('https://static.figma.com/font/Onest_wght__1') format('woff2');
+  font-weight: 500;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Onest:Regular';
+  src: url('https://static.figma.com/font/Onest_wght__1') format('woff2');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Onest:SemiBold';
+  src: url('https://static.figma.com/font/Onest_wght__1') format('woff2');
+  font-weight: 600;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Inter:Regular';
+  src: url('https://static.figma.com/font/Inter_1') format('woff2');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Inter:Semi Bold';
+  src: url('https://static.figma.com/font/Inter_1') format('woff2');
+  font-weight: 600;
+  font-style: normal;
+  font-display: swap;
+}
+
+@keyframes echo-enter {
+  from { opacity: 0; transform: translateY(12px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes echo-drift {
+  0%, 100% { translate: 0 0; }
+  50% { translate: 18px -11px; }
+}
+
+@keyframes echo-orbit {
+  from { scale: .94; opacity: .55; }
+  65% { scale: 1.08; opacity: .85; }
+  to { scale: 1; opacity: 1; }
+}
+
+@keyframes echo-buffer {
+  from { transform: scaleX(.24); }
+  to { transform: scaleX(1); }
+}
+
+@keyframes echo-ticker {
+  0% { transform: translateX(0); opacity: 0; }
+  10%, 76% { opacity: 1; }
+  to { transform: translateX(-36%); opacity: 0; }
+}
+
+@keyframes echo-ticker-settle {
+  0%, 77% { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes echo-wave {
+  0%, 100% { transform: scaleY(1); }
+  35% { transform: scaleY(.38); }
+  70% { transform: scaleY(.84); }
+}
+
+@keyframes echo-schedule {
+  from { transform: scaleX(.2); }
+  to { transform: scaleX(1); }
+}
+
+@layer base {
+  html {
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    scroll-behavior: smooth;
+    color-scheme: dark;
+  }
+
+  body {
+    font-family: Onest, system-ui, sans-serif;
+    background: #fafafa;
+    color: #171717;
+  }
+
+  h1, h2, h3 {
+    font-family: 'Onest:SemiBold', Onest, system-ui, sans-serif;
+  }
+
+  :fullscreen {
+    background: #0d0d0d;
+  }
+
+  :where(a, button, input, select, textarea, summary, [role='button'], [role='tab']):focus-visible {
+    outline: 2px solid currentColor;
+    outline-offset: 2px;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      scroll-behavior: auto !important;
+      transition-duration: 0.01ms !important;
+    }
+  }
+}
