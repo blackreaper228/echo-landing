@@ -118,3 +118,59 @@
     }
   }
 }
+
+/* Header order is explicit at every breakpoint, including the offline preview. */
+.echo-header-nav { order: 3; }
+.echo-header-cta { margin-left: auto; }
+@media (min-width: 640px) {
+  .echo-header-nav { order: 0; margin-left: auto; }
+  .echo-header-cta { margin-left: 12px; }
+}
+
+/* The two feature screenshots share a neutral graphite presentation stage. */
+.echo-feature-stage {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  aspect-ratio: 1.65;
+  border-top: 1px solid rgba(255,255,255,.07);
+  background: radial-gradient(ellipse at 50% 34%, #414141 0%, #272727 43%, #1b1b1b 80%);
+}
+.echo-feature-stage::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: url('/echo-grain.svg');
+  opacity: .14;
+  pointer-events: none;
+}
+.echo-feature-stage::after {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  width: 120%;
+  height: 145%;
+  top: 4%;
+  left: -10%;
+  border: 1px solid rgba(255,255,255,.07);
+  border-radius: 50%;
+  pointer-events: none;
+}
+.echo-feature-screenshot {
+  position: absolute;
+  top: 17%;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 76%;
+  max-width: none;
+  height: auto;
+  border-radius: 12px 12px 0 0;
+  border: 1px solid rgba(255,255,255,.18);
+  background: #101010;
+  box-shadow: 0 16px 44px rgba(0,0,0,.48);
+  filter: grayscale(1);
+}
+@media (max-width: 639px) {
+  .echo-feature-stage { aspect-ratio: 1.5; }
+  .echo-feature-screenshot { width: 80%; }
+}
