@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type PointerEvent } from 'react'
-import { ArrowDown, ArrowRight, ArrowUpRight, AudioLines, ChevronRight, Clapperboard, Cloud, Download, FlaskConical, Gamepad2, Maximize, Mic, MicOff, MonitorOff, MonitorUp, Pause, PhoneOff, Play, Send, Server, SlidersHorizontal, Smartphone, Theater, Users, Video, VideoOff, Volume2, VolumeX, X } from 'lucide-react'
+import { ArrowDown, ArrowRight, ArrowUp, ArrowUpRight, AudioLines, ChevronRight, Clapperboard, Cloud, Download, FlaskConical, Gamepad2, Maximize, Mic, MicOff, MonitorOff, MonitorUp, Pause, PhoneOff, Play, Send, Server, SlidersHorizontal, Smartphone, Theater, Users, Video, VideoOff, Volume2, VolumeX, X } from 'lucide-react'
 
 const publicFile = (file: string) => import.meta.env.BASE_URL + file
 const assets = publicFile('assets/')
@@ -37,7 +37,7 @@ function resetPointer(event: PointerEvent<HTMLElement>) {
 }
 
 const icons = {
-  arrow: ArrowRight, upRight: ArrowUpRight, down: ArrowDown, play: Play, pause: Pause,
+  arrow: ArrowRight, up: ArrowUp, upRight: ArrowUpRight, down: ArrowDown, play: Play, pause: Pause,
   sound: Volume2, mute: VolumeX, film: Clapperboard, game: Gamepad2, expand: Maximize,
   download: Download, server: Server, cloud: Cloud, plane: Send, close: X, mic: Mic,
   screen: MonitorUp, wave: AudioLines, mobile: Smartphone, flask: FlaskConical, users: Users,
@@ -141,19 +141,19 @@ function StreamDemo({ compact = false, color = false }: { compact?: boolean; col
     <div className={`overflow-hidden border border-white/16 bg-[#101010] ${compact ? 'rounded-xl' : 'rounded-[22px]'}`}>
       <div className="flex min-h-14 flex-wrap items-center justify-between gap-x-3 gap-y-1 px-3 py-1.5 sm:px-5">
         <div className="flex min-h-11 items-center gap-3 text-sm font-medium"><Logo /><span className={`hidden sm:inline ${muted}`}>{active.name}</span></div>
-        <div className="flex gap-1 rounded-full bg-[#1b1921] p-0.5" aria-label="Сценарий трансляции" role="group">
-          {scenes.map((item, i) => <button key={item.id} type="button" aria-pressed={i === scene} className="inline-flex min-h-11 items-center gap-1.5 rounded-full px-2.5 text-sm text-[#c5bece] hover:text-white aria-pressed:bg-[#342d42] aria-pressed:text-white sm:px-3.5" onClick={() => { if (i !== scene) { setScene(i); setStarted(false); setPlaying(false); setFailed(false); setStatus('') } }}><Icon name={item.icon} size={16} />{item.button}</button>)}
+        <div className="flex gap-1 rounded-full bg-[#1c1c1c] p-0.5" aria-label="Сценарий трансляции" role="group">
+          {scenes.map((item, i) => <button key={item.id} type="button" aria-pressed={i === scene} className="inline-flex min-h-11 items-center gap-1.5 rounded-full px-2.5 text-sm text-[#c6c6c6] hover:text-white aria-pressed:bg-[#383838] aria-pressed:text-white sm:px-3.5" onClick={() => { if (i !== scene) { setScene(i); setStarted(false); setPlaying(false); setFailed(false); setStatus('') } }}><Icon name={item.icon} size={16} />{item.button}</button>)}
         </div>
       </div>
       <div className={`grid gap-2.5 bg-[#131313] p-2.5 sm:p-3 ${compact || !inCall ? '' : 'sm:grid-cols-[minmax(0,1fr)_155px] lg:grid-cols-[minmax(0,1fr)_186px]'}`}>
-        <div ref={stage} className={`relative isolate aspect-[16/9] overflow-hidden rounded-[14px] border border-white/10 bg-[#24202e] ${color ? '' : 'grayscale'}`}>
+        <div ref={stage} className={`relative isolate aspect-[16/9] overflow-hidden rounded-[14px] border border-white/10 bg-[#242424] ${color ? '' : 'grayscale'}`}>
           {sharing && inCall ? <>
           <Art key={route} src={`${route}.webp`} fallback="Предпросмотр трансляции" className="absolute inset-0 size-full object-cover" />
           {!failed && <video key={route} ref={media} aria-label={`${active.name}: демо трансляции`} className="absolute inset-0 size-full object-contain motion-safe:transition-opacity" style={{ opacity: started ? 1 : 0 }} src={`${route}.mp4`} preload="none" playsInline loop muted={mutedAudio} onPlaying={() => { setStatus(''); setStarted(true); setPlaying(true) }} onPause={() => setPlaying(false)} onError={() => { setFailed(true); setPlaying(false); setStatus('Видео недоступно. Показан кадр трансляции.') }} />}
           <div className="pointer-events-none absolute inset-x-0 top-0 h-23 bg-gradient-to-b from-black/75 to-transparent" />
           <div className="absolute inset-x-2.5 top-2.5 flex flex-wrap justify-between gap-1.5 sm:inset-x-3.5 sm:top-3.5">
-            <span className="flex items-center gap-1.5 rounded-full bg-[#18131f] px-2.5 py-1.5 text-xs font-medium text-white"><span className="size-1.5 rounded-full bg-[#d1b8ff]" /> ДЕМО</span>
-            <span className="rounded-full bg-[#18131f] px-2.5 py-1.5 text-xs font-semibold text-white">1080p <span className="px-0.5 text-[#d1b8ff]">·</span> 60 fps</span>
+            <span className="flex items-center gap-1.5 rounded-full bg-[#181818] px-2.5 py-1.5 text-xs font-medium text-white"><span className="size-1.5 rounded-full bg-[#e0e0e0]" /> ДЕМО</span>
+            <span className="rounded-full bg-[#181818] px-2.5 py-1.5 text-xs font-semibold text-white">1080p <span className="px-0.5 text-[#e0e0e0]">·</span> 60 fps</span>
           </div>
           {!playing && !failed && <button onClick={play} type="button" aria-label="Воспроизвести демо" className="absolute left-1/2 top-1/2 grid size-14 -translate-x-1/2 -translate-y-1/2 place-items-center rounded-full border border-white/35 bg-[#171717]/95 text-white hover:bg-[#383838] sm:size-16"><Icon name="play" size={23} /></button>}
           <div className="absolute right-2 bottom-2 flex gap-1.5 sm:right-3 sm:bottom-3">
@@ -278,7 +278,7 @@ function FeatureCards({ refined = false }: { refined?: boolean }) {
     <div className="mt-4 grid gap-4 md:grid-cols-2">
       {audioFeatures.map(item => <article key={item.name} className={`${card} flex flex-col`}>
         <div className="p-6 sm:px-8 sm:pt-8"><h3 className="text-3xl font-semibold tracking-[-.045em]">{item.name}</h3><p className={`mt-2 max-w-sm text-base ${muted}`}>{ru(item.body)}</p></div>
-        <div className="mt-auto px-4 pb-4 sm:px-7 sm:pb-7"><Art src={item.image} alt={item.alt} fallback="Скриншот недоступен" className="aspect-[1.34] w-full rounded-xl border border-white/10 bg-[#101010] object-contain" /></div>
+        <div className="echo-feature-stage mt-auto"><Art src={item.image} alt={item.alt} fallback="Скриншот недоступен" className="echo-feature-screenshot" /></div>
       </article>)}
     </div>
   </section>
@@ -446,10 +446,10 @@ export default function App() {
 
   return <div id="top" className={`min-h-screen overflow-x-clip pb-15 ${modern ? 'bg-[#fafafa] text-[#171717] [color-scheme:light]' : 'bg-[#0d0d0d] text-[#f5f5f5]'}`}>
     <header className={`relative z-10 ${modern ? 'bg-white' : ''}`}>
-      <div className={`${wrap} flex min-h-[70px] flex-wrap items-center justify-between gap-x-4 gap-y-1 py-2`}>
+      <div className={`${wrap} echo-header flex min-h-[70px] flex-wrap items-center gap-x-4 gap-y-1 py-2`}>
         <a href="#top" aria-label="Echo — начало страницы" className="inline-flex min-h-11 items-center"><span className={modern ? 'invert' : ''}><Logo /></span></a>
-        <nav aria-label="Разделы лендинга" className={`order-last flex w-full flex-wrap gap-x-4 text-sm sm:order-0 sm:w-auto sm:gap-x-6 lg:gap-x-8 ${modern ? ink : muted}`}>{[['#features', 'Возможности'], ['#hosting', 'Размещение'], ['#roadmap', 'Роадмап']].map(([href, name]) => <a key={href} href={href} className={`inline-flex min-h-11 items-center ${modern ? 'hover:text-black' : 'hover:text-white'}`}>{name}</a>)}</nav>
-        <a href="#waitlist" className={modern ? lightOutline : 'inline-flex min-h-11 items-center gap-2 rounded-full border border-white/20 bg-[#171717] px-3.5 text-sm hover:bg-[#2b2b2b] sm:px-4'}>Записаться на бету <Icon name="upRight" size={15} /></a>
+        <nav aria-label="Разделы лендинга" className={`echo-header-nav flex w-full flex-wrap gap-x-4 text-sm sm:w-auto sm:gap-x-6 lg:gap-x-8 ${modern ? ink : muted}`}>{[['#features', 'Возможности'], ['#hosting', 'Размещение'], ['#roadmap', 'Роадмап']].map(([href, name]) => <a key={href} href={href} className={`inline-flex min-h-11 items-center ${modern ? 'hover:text-black' : 'hover:text-white'}`}>{name}</a>)}</nav>
+        <a href="#waitlist" className={`echo-header-cta ${modern ? lightOutline : 'inline-flex min-h-11 items-center gap-2 rounded-full border border-white/20 bg-[#171717] px-3.5 text-sm hover:bg-[#2b2b2b] sm:px-4'}`}>Записаться на бету <Icon name="upRight" size={15} /></a>
       </div>
     </header>
     <main className={refined ? '' : 'grayscale'}>
@@ -487,7 +487,7 @@ export default function App() {
     </main>
     <footer className={`${wrap} mt-9 flex min-h-24 flex-wrap items-center justify-between gap-4 py-4 grayscale sm:mt-14`}>
       <a href="#top" aria-label="Echo — начало страницы" className="inline-flex min-h-11 items-center"><span className={modern ? 'invert' : ''}><Logo /></span></a>
-      <a href="#top" className={`inline-flex min-h-11 items-center gap-2 text-sm ${modern ? `${ink} hover:text-black` : `${muted} hover:text-white`}`}>Наверх <Icon name="upRight" size={15} /></a>
+      <a href="#top" className={`inline-flex min-h-11 items-center gap-2 text-sm ${modern ? `${ink} hover:text-black` : `${muted} hover:text-white`}`}>Наверх <Icon name="up" size={15} /></a>
     </footer>
 
   </div>
