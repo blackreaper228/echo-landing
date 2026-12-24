@@ -456,7 +456,7 @@ export default function App() {
     </header>
     <main className={refined ? '' : 'grayscale'}>
       {modern ? <ProductHero /> : <section aria-labelledby="hero-title" className="group/pointer relative isolate" onPointerMove={followPointer} onPointerLeave={resetPointer}>
-        <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-0 -z-10 h-[680px] overflow-hidden [mask-image:linear-gradient(to_bottom,black_65%,transparent)]">
+        <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 -top-[160px] -z-10 h-[840px] overflow-hidden sm:-top-[100px] sm:h-[780px] [mask-image:linear-gradient(to_bottom,black_65%,transparent)]">
           {refined && <Art src={publicFile('echo-rings.webp')} className="absolute -inset-4 size-[calc(100%+2rem)] max-w-none object-cover object-right grayscale brightness-[1.6] motion-safe:translate-x-[var(--px,0px)] motion-safe:translate-y-[var(--py,0px)] motion-safe:transition-transform motion-safe:duration-500" />}
           <Signal className={refined ? 'opacity-28' : 'opacity-45'} />
           {refined && <div className={grain} />}
