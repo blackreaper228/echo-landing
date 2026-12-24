@@ -11,7 +11,13 @@ export default function Waitlist() {
     setState('pending')
     try {
       if (!endpoint) throw Error('Not configured')
-      const response = await fetch(endpoint, {method: 'POST', headers: {'Content-Type':'application/json', Accept:'application/json'}, body: JSON.stringify({ email: email.trim(), consent })})
+      const query = new URLSearchParams(window.location.search)
+      const attribution = Object.fromEntries(
+        ['utm_source', 'utm_medium', 'utm_campaign', 'utm_content', 'utm_term', 'utm_id']
+          .map(key => [key, (query.get(key) ?? '').trim().slice(0, 256)] as const)
+          .filter(([, value]) => value.length > 0),
+      )
+      const response = await fetch(endpoint, {method: 'POST', headers: {'Content-Type':'application/json', Accept:'application/json'}, body: JSON.stringify({ email: email.trim(), consent, ...attribution })})
       if (!response.ok) throw Error('Request failed')
       setState('success')
     } catch { setState('error') }
