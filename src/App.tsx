@@ -99,7 +99,8 @@ function StreamDemo({ compact = false, color = false }: { compact?: boolean; col
   const stage = useRef<HTMLDivElement>(null)
   const panelTrigger = useRef<HTMLButtonElement>(null)
   const active = scenes[scene]
-  const route = publicFile(`echo-${active.id}`)
+  const route = publicFile(active.id === 'scene' ? 'echo-gaming-demo' : 'echo-cinema-demo')
+  const poster = `${route}.webp`
   const controls = 'grid size-11 place-items-center rounded-full border border-white/18 text-white hover:bg-white/15'
 
   useEffect(() => { if (media.current) media.current.volume = volume / 100 }, [volume, scene, sharing, inCall, failed])
@@ -142,14 +143,14 @@ function StreamDemo({ compact = false, color = false }: { compact?: boolean; col
       <div className="flex min-h-14 flex-wrap items-center justify-between gap-x-3 gap-y-1 px-3 py-1.5 sm:px-5">
         <div className="flex min-h-11 items-center gap-3 text-sm font-medium"><Logo /><span className={`hidden sm:inline ${muted}`}>{active.name}</span></div>
         <div className="flex gap-1 rounded-full bg-[#1c1c1c] p-0.5" aria-label="Сценарий трансляции" role="group">
-          {scenes.map((item, i) => <button key={item.id} type="button" aria-pressed={i === scene} className="inline-flex min-h-11 items-center gap-1.5 rounded-full px-2.5 text-sm text-[#c6c6c6] hover:text-white aria-pressed:bg-[#383838] aria-pressed:text-white sm:px-3.5" onClick={() => { if (i !== scene) { setScene(i); setStarted(false); setPlaying(false); setFailed(false); setStatus('') } }}><Icon name={item.icon} size={16} />{item.button}</button>)}
+          {scenes.map((item, i) => <button key={item.id} type="button" aria-pressed={i === scene} className="inline-flex min-h-11 items-center gap-1.5 rounded-full px-2.5 text-sm text-[#c6c6c6] hover:text-white aria-pressed:bg-[#383838] aria-pressed:text-white sm:px-3.5" onClick={() => { if (i !== scene) { media.current?.pause(); setScene(i); setStarted(false); setPlaying(false); setFailed(false); setStatus('') } }}><Icon name={item.icon} size={16} />{item.button}</button>)}
         </div>
       </div>
       <div className={`grid gap-2.5 bg-[#131313] p-2.5 sm:p-3 ${compact || !inCall ? '' : 'sm:grid-cols-[minmax(0,1fr)_155px] lg:grid-cols-[minmax(0,1fr)_186px]'}`}>
         <div ref={stage} className={`relative isolate aspect-[16/9] overflow-hidden rounded-[14px] border border-white/10 bg-[#242424] ${color ? '' : 'grayscale'}`}>
           {sharing && inCall ? <>
-          <Art key={route} src={publicFile(active.id === 'scene' ? 'echo-game-preview.webp' : 'echo-cinema-preview.jpg')} fallback="Предпросмотр трансляции" className="absolute inset-0 size-full object-cover" />
-          {!failed && <video key={route} ref={media} aria-label={`${active.name}: демо трансляции`} className="absolute inset-0 size-full object-contain motion-safe:transition-opacity" style={{ opacity: started ? 1 : 0 }} src={`${route}.mp4`} preload="none" playsInline loop muted={mutedAudio} onPlaying={() => { setStatus(''); setStarted(true); setPlaying(true) }} onPause={() => setPlaying(false)} onError={() => { setFailed(true); setPlaying(false); setStatus('Видео недоступно. Показан кадр трансляции.') }} />}
+          <Art key={route} src={poster} fallback="Предпросмотр трансляции" className="absolute inset-0 size-full object-cover" />
+          {!failed && <video key={route} ref={media} aria-label={`${active.name}: демо трансляции`} className="absolute inset-0 size-full object-contain motion-safe:transition-opacity" style={{ opacity: started ? 1 : 0 }} src={`${route}.mp4`} poster={poster} preload="none" playsInline loop muted={mutedAudio} onPlaying={() => { setStatus(''); setStarted(true); setPlaying(true) }} onPause={() => setPlaying(false)} onError={() => { setFailed(true); setPlaying(false); setStatus('Видео недоступно. Показан кадр трансляции.') }} />}
           <div className="pointer-events-none absolute inset-x-0 top-0 h-23 bg-gradient-to-b from-black/75 to-transparent" />
           <div className="absolute inset-x-2.5 top-2.5 flex flex-wrap justify-between gap-1.5 sm:inset-x-3.5 sm:top-3.5">
             <span className="flex items-center gap-1.5 rounded-full bg-[#181818] px-2.5 py-1.5 text-xs font-medium text-white"><span className="size-1.5 rounded-full bg-[#e0e0e0]" /> ДЕМО</span>
