@@ -24,12 +24,13 @@ function followPointer(event: PointerEvent<HTMLElement>) {
   if (event.pointerType !== 'mouse' || !window.matchMedia('(hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference)').matches) return
   const node = event.currentTarget
   const { left, top, width, height } = node.getBoundingClientRect()
-  const x = (event.clientX - left) / width
-  const y = (event.clientY - top) / height
-  node.style.setProperty('--mx', `${x * 100}%`)
-  node.style.setProperty('--my', `${y * 100}%`)
-  node.style.setProperty('--px', `${(x - 0.5) * 16}px`)
-  node.style.setProperty('--py', `${(y - 0.5) * 16}px`)
+  // Use the same pixel coordinate space as the absolutely positioned light layer.
+  const x = event.clientX - left - node.clientLeft
+  const y = event.clientY - top - node.clientTop
+  node.style.setProperty('--mx', `${x}px`)
+  node.style.setProperty('--my', `${y}px`)
+  node.style.setProperty('--px', `${(x / Math.max(width, 1) - 0.5) * 16}px`)
+  node.style.setProperty('--py', `${(y / Math.max(height, 1) - 0.5) * 16}px`)
 }
 
 function resetPointer(event: PointerEvent<HTMLElement>) {
@@ -446,11 +447,11 @@ export default function App() {
   const refined = true
 
   return <div id="top" className={`min-h-screen overflow-x-clip pb-15 ${modern ? 'bg-[#fafafa] text-[#171717] [color-scheme:light]' : 'bg-[#0d0d0d] text-[#f5f5f5]'}`}>
-    <header className={`relative z-10 ${modern ? 'bg-white' : ''}`}>
-      <div className={`${wrap} echo-header flex min-h-[70px] flex-wrap items-center gap-x-4 gap-y-1 py-2`}>
+    <header className={`${wrap} relative z-10 pt-3 sm:pt-4`}>
+      <div className={`echo-header flex min-h-[66px] flex-wrap items-center gap-x-4 gap-y-1 rounded-[22px] border px-3 py-2 sm:px-5 ${modern ? 'border-black/10 bg-white/90' : 'border-white/10 bg-[#181818]/85 backdrop-blur-xl'}`}>
         <a href="#top" aria-label="Echo — начало страницы" className="inline-flex min-h-11 items-center"><span className={modern ? 'invert' : ''}><Logo /></span></a>
         <nav aria-label="Разделы лендинга" className={`echo-header-nav flex w-full flex-wrap gap-x-4 text-sm sm:w-auto sm:gap-x-6 lg:gap-x-8 ${modern ? ink : muted}`}>{[['#features', 'Возможности'], ['#hosting', 'Размещение'], ['#roadmap', 'Роадмап']].map(([href, name]) => <a key={href} href={href} className={`inline-flex min-h-11 items-center ${modern ? 'hover:text-black' : 'hover:text-white'}`}>{name}</a>)}</nav>
-        <a href="#waitlist" className={`echo-header-cta ${modern ? lightOutline : 'inline-flex min-h-11 items-center gap-2 rounded-full border border-white/20 bg-[#171717] px-3.5 text-sm hover:bg-[#2b2b2b] sm:px-4'}`}>Записаться на бету <Icon name="upRight" size={15} /></a>
+        <a href={modern ? '#waitlist' : '#hero-waitlist'} className={`echo-header-cta ${modern ? lightOutline : 'inline-flex min-h-11 items-center gap-2 rounded-full border border-white/20 bg-[#171717] px-3.5 text-sm hover:bg-[#2b2b2b] sm:px-4'}`}>Записаться на бету <Icon name="upRight" size={15} /></a>
       </div>
     </header>
     <main className={refined ? '' : 'grayscale'}>
@@ -459,16 +460,17 @@ export default function App() {
           {refined && <Art src={publicFile('echo-rings.webp')} className="absolute -inset-4 size-[calc(100%+2rem)] max-w-none object-cover object-right grayscale brightness-[1.6] motion-safe:translate-x-[var(--px,0px)] motion-safe:translate-y-[var(--py,0px)] motion-safe:transition-transform motion-safe:duration-500" />}
           <Signal className={refined ? 'opacity-28' : 'opacity-45'} />
           {refined && <div className={grain} />}
-          <div className={`${pointerLight} bg-[radial-gradient(260px_circle_at_var(--mx,50%)_var(--my,50%),#fff1,transparent)]`} />
         </div>
+        <div aria-hidden="true" className={`${pointerLight} -z-10 bg-[radial-gradient(260px_circle_at_var(--mx,50%)_var(--my,50%),#ffffff20,transparent)]`} />
         <div className={wrap}>
-          <div className="mx-auto max-w-[940px] pt-13 pb-9 text-center sm:pt-[68px] sm:pb-11">
+          <div className="mx-auto max-w-[940px] pt-10 pb-8 text-center sm:pt-14 sm:pb-10">
             {!refined && <a href="#roadmap" className="mb-5 inline-flex min-h-11 items-center gap-2 rounded-full border border-white/18 bg-[#1b1b1b] px-3.5 font-mono text-xs tracking-[.11em] text-[#ddd] hover:bg-[#2d2d2d]">{ru('ECHO / ПУТЬ К БЕТЕ')}</a>}
             <h1 id="hero-title" className="text-[clamp(2.6rem,8.2vw,7.1rem)] leading-[.94] font-semibold tracking-[-.075em] text-balance">{ru('Смотрите и играйте')} <span className="text-[#ccc]">вместе</span></h1>
             <p className={`mx-auto mt-5 max-w-[550px] text-base leading-relaxed sm:text-lg ${muted}`}>{ru('Показывайте друзьям игры и фильмы в 1080p при 60 кадрах в секунду. Они услышат и звук экрана, и ваш голос.')}</p>
-            <div className="mt-6 flex flex-wrap justify-center gap-2.5">
-              <a href="#demo" className={primary}><Icon name="play" size={17} /> Смотреть демо</a>
-              <a href="#hosting" className={secondary}>Варианты размещения <Icon name="down" size={16} /></a>
+            <div id="hero-waitlist" className="scroll-mt-24"><Waitlist centered /></div>
+            <div className="mt-4 flex flex-wrap justify-center gap-x-5 gap-y-1">
+              <a href="#demo" className="inline-flex min-h-11 items-center gap-2 text-sm font-medium text-[#d5d5d5] hover:text-white"><Icon name="play" size={16} /> Смотреть демо</a>
+              <a href="#hosting" className="inline-flex min-h-11 items-center gap-2 text-sm font-medium text-[#b9b9b9] hover:text-white">Варианты размещения <Icon name="down" size={16} /></a>
             </div>
           </div>
           <StreamDemo key={version} color={refined} />
