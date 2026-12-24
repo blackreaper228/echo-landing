@@ -148,7 +148,7 @@ function StreamDemo({ compact = false, color = false }: { compact?: boolean; col
       <div className={`grid gap-2.5 bg-[#131313] p-2.5 sm:p-3 ${compact || !inCall ? '' : 'sm:grid-cols-[minmax(0,1fr)_155px] lg:grid-cols-[minmax(0,1fr)_186px]'}`}>
         <div ref={stage} className={`relative isolate aspect-[16/9] overflow-hidden rounded-[14px] border border-white/10 bg-[#242424] ${color ? '' : 'grayscale'}`}>
           {sharing && inCall ? <>
-          <Art key={route} src={`${route}.webp`} fallback="Предпросмотр трансляции" className="absolute inset-0 size-full object-cover" />
+          <Art key={route} src={publicFile(active.id === 'scene' ? 'echo-game-preview.webp' : 'echo-cinema-preview.jpg')} fallback="Предпросмотр трансляции" className="absolute inset-0 size-full object-cover" />
           {!failed && <video key={route} ref={media} aria-label={`${active.name}: демо трансляции`} className="absolute inset-0 size-full object-contain motion-safe:transition-opacity" style={{ opacity: started ? 1 : 0 }} src={`${route}.mp4`} preload="none" playsInline loop muted={mutedAudio} onPlaying={() => { setStatus(''); setStarted(true); setPlaying(true) }} onPause={() => setPlaying(false)} onError={() => { setFailed(true); setPlaying(false); setStatus('Видео недоступно. Показан кадр трансляции.') }} />}
           <div className="pointer-events-none absolute inset-x-0 top-0 h-23 bg-gradient-to-b from-black/75 to-transparent" />
           <div className="absolute inset-x-2.5 top-2.5 flex flex-wrap justify-between gap-1.5 sm:inset-x-3.5 sm:top-3.5">
