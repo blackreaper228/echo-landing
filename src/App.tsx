@@ -13,7 +13,7 @@ const grain = 'pointer-events-none absolute inset-0 bg-[url(/echo-grain.svg)] op
 const ink = 'text-[#555]'
 const lightAction = 'inline-flex min-h-12 items-center justify-center gap-2.5 rounded-lg bg-[#171717] px-5 text-sm font-semibold text-white hover:bg-[#383838]'
 const lightOutline = 'inline-flex min-h-12 items-center justify-center gap-2.5 rounded-lg border border-[#c8c8c8] bg-white px-5 text-sm font-medium text-[#171717] hover:bg-[#f2f2f2]'
-const pointerLight = 'pointer-events-none absolute inset-0 opacity-0 motion-safe:transition-opacity motion-safe:duration-300 motion-safe:group-hover/pointer:opacity-100'
+const pointerLight = 'echo-pointer-light pointer-events-none absolute inset-0'
 
 // Bind short Russian function words to the next word, even when several occur in a row.
 function ru(text: string) {
@@ -29,12 +29,15 @@ function followPointer(event: PointerEvent<HTMLElement>) {
   const y = event.clientY - top - node.clientTop
   node.style.setProperty('--mx', `${x}px`)
   node.style.setProperty('--my', `${y}px`)
+  node.style.setProperty('--light-active', '1')
   node.style.setProperty('--px', `${(x / Math.max(width, 1) - 0.5) * 16}px`)
   node.style.setProperty('--py', `${(y / Math.max(height, 1) - 0.5) * 16}px`)
 }
 
 function resetPointer(event: PointerEvent<HTMLElement>) {
-  for (const key of ['--mx', '--my', '--px', '--py']) event.currentTarget.style.removeProperty(key)
+  // Keep the last light position until its opacity finishes fading out.
+  event.currentTarget.style.setProperty('--light-active', '0')
+  for (const key of ['--px', '--py']) event.currentTarget.style.removeProperty(key)
 }
 
 const icons = {
@@ -445,10 +448,44 @@ export default function App() {
   const version = '1.1' as string
   const modern = false
   const refined = true
+  const [headerHidden, setHeaderHidden] = useState(false)
+
+  useEffect(() => {
+    let lastY = Math.max(0, window.scrollY)
+    let travel = 0
+    let frame = 0
+    const update = () => {
+      frame = 0
+      const y = Math.max(0, window.scrollY)
+      const delta = y - lastY
+      lastY = y
+      if (y < 24) {
+        travel = 0
+        setHeaderHidden(false)
+        return
+      }
+      if (!delta) return
+      if (Math.sign(delta) !== Math.sign(travel)) travel = 0
+      travel += delta
+      if (travel > 10) {
+        setHeaderHidden(true)
+        travel = 0
+      } else if (travel < -10) {
+        setHeaderHidden(false)
+        travel = 0
+      }
+    }
+    const onScroll = () => { if (!frame) frame = requestAnimationFrame(update) }
+    window.addEventListener('scroll', onScroll, { passive: true })
+    return () => {
+      window.removeEventListener('scroll', onScroll)
+      if (frame) cancelAnimationFrame(frame)
+    }
+  }, [])
 
   return <div id="top" className={`min-h-screen overflow-x-clip pb-15 ${modern ? 'bg-[#fafafa] text-[#171717] [color-scheme:light]' : 'bg-[#0d0d0d] text-[#f5f5f5]'}`}>
-    <header className={`${wrap} relative z-10 pt-3 sm:pt-4`}>
-      <div className={`echo-header flex min-h-[66px] flex-wrap items-center gap-x-4 gap-y-1 rounded-[22px] border px-3 py-2 sm:px-5 ${modern ? 'border-black/10 bg-white/90' : 'border-white/10 bg-[#181818]/85 backdrop-blur-xl'}`}>
+    <header className={`${wrap} echo-floating-header pt-3 sm:pt-4`} data-hidden={headerHidden}>
+      <div className={`echo-header flex min-h-[66px] flex-wrap items-center gap-x-4 gap-y-1 rounded-[22px] border px-3 py-2 sm:px-5 ${modern ? 'border-black/10 bg-white/70' : 'border-white/12 bg-[#181818]/55'}`}>
         <a href="#top" aria-label="Echo — начало страницы" className="inline-flex min-h-11 items-center"><span className={modern ? 'invert' : ''}><Logo /></span></a>
         <nav aria-label="Разделы лендинга" className={`echo-header-nav flex w-full flex-wrap gap-x-4 text-sm sm:w-auto sm:gap-x-6 lg:gap-x-8 ${modern ? ink : muted}`}>{[['#features', 'Возможности'], ['#hosting', 'Размещение'], ['#roadmap', 'Роадмап']].map(([href, name]) => <a key={href} href={href} className={`inline-flex min-h-11 items-center ${modern ? 'hover:text-black' : 'hover:text-white'}`}>{name}</a>)}</nav>
         <a href={modern ? '#waitlist' : '#hero-waitlist'} className={`echo-header-cta ${modern ? lightOutline : 'inline-flex min-h-11 items-center gap-2 rounded-full border border-white/20 bg-[#171717] px-3.5 text-sm hover:bg-[#2b2b2b] sm:px-4'}`}>Записаться на бету <Icon name="upRight" size={15} /></a>
@@ -461,7 +498,7 @@ export default function App() {
           <Signal className={refined ? 'opacity-28' : 'opacity-45'} />
           {refined && <div className={grain} />}
         </div>
-        <div aria-hidden="true" className={`${pointerLight} -z-10 bg-[radial-gradient(260px_circle_at_var(--mx,50%)_var(--my,50%),#ffffff20,transparent)]`} />
+        <div aria-hidden="true" className={`${pointerLight} echo-hero-light -z-10 bg-[radial-gradient(260px_circle_at_var(--mx,50%)_var(--my,50%),#ffffff20,transparent)]`} />
         <div className={wrap}>
           <div className="mx-auto max-w-[940px] pt-10 pb-8 text-center sm:pt-14 sm:pb-10">
             {!refined && <a href="#roadmap" className="mb-5 inline-flex min-h-11 items-center gap-2 rounded-full border border-white/18 bg-[#1b1b1b] px-3.5 font-mono text-xs tracking-[.11em] text-[#ddd] hover:bg-[#2d2d2d]">{ru('ECHO / ПУТЬ К БЕТЕ')}</a>}

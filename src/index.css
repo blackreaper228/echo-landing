@@ -174,3 +174,49 @@
   .echo-feature-stage { aspect-ratio: 1.5; }
   .echo-feature-screenshot { width: 80%; }
 }
+
+/* The header keeps its place in layout while scrolling away from the viewport. */
+.echo-floating-header {
+  position: sticky;
+  top: 0;
+  z-index: 50;
+  pointer-events: none;
+  transition: transform 360ms cubic-bezier(.22, 1, .36, 1);
+}
+.echo-floating-header .echo-header {
+  pointer-events: auto;
+  -webkit-backdrop-filter: blur(24px) saturate(1.12);
+  backdrop-filter: blur(24px) saturate(1.12);
+  box-shadow: 0 6px 32px rgba(0,0,0,.12);
+}
+.echo-floating-header[data-hidden="true"]:not(:focus-within) {
+  transform: translateY(calc(-100% - 12px));
+}
+.echo-floating-header[data-hidden="true"]:not(:focus-within) .echo-header {
+  pointer-events: none;
+}
+#features, #hosting, #roadmap, #demo, #waitlist, #hero-waitlist {
+  scroll-margin-top: 152px;
+}
+@media (min-width: 640px) {
+  #features, #hosting, #roadmap, #demo, #waitlist, #hero-waitlist { scroll-margin-top: 100px; }
+}
+
+/* Fade the light in place on leave and feather its edges before the clipping boundary. */
+.echo-pointer-light {
+  opacity: var(--light-active, 0);
+  transition: opacity 420ms ease;
+  --light-edge-x: min(72px, 20%);
+  --light-edge-y: min(84px, 24%);
+  -webkit-mask-image: linear-gradient(to right, transparent, black var(--light-edge-x), black calc(100% - var(--light-edge-x)), transparent), linear-gradient(to bottom, transparent, black var(--light-edge-y), black calc(100% - var(--light-edge-y)), transparent);
+  -webkit-mask-composite: source-in;
+  mask-image: linear-gradient(to right, transparent, black var(--light-edge-x), black calc(100% - var(--light-edge-x)), transparent), linear-gradient(to bottom, transparent, black var(--light-edge-y), black calc(100% - var(--light-edge-y)), transparent);
+  mask-composite: intersect;
+}
+.echo-hero-light {
+  --light-edge-x: min(100px, 15%);
+  --light-edge-y: min(160px, 22%);
+}
+@media (hover: none), (pointer: coarse), (prefers-reduced-motion: reduce) {
+  .echo-pointer-light { display: none; }
+}
