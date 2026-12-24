@@ -60,16 +60,8 @@ function Art({ src, alt = '', className = '', fallback }: { src: string; alt?: s
   return <img src={src} alt={alt} className={className} onError={() => setFailed(true)} />
 }
 
-const logoParts = [
-  ['dcac936126d35d59.svg', 'left-0 top-0'],
-  ['feb0e2a8104eb4d6.svg', 'left-[6.67px] top-[4.59px]'],
-  ['6d7a9f93afce4def.svg', 'left-[13.76px] top-[8.75px]'],
-  ['4d249ad52d7746ac.svg', 'left-[22.51px] top-[4.59px] -scale-x-100'],
-  ['d137bfea22cbe04c.svg', 'left-[27.09px] top-0 -scale-x-100'],
-]
-
 function Logo() {
-  return <span className="inline-flex items-center gap-[6.734px]"><span aria-hidden="true" className="relative block h-[24.595px] w-[35.014px] shrink-0">{logoParts.map(([file, position]) => <Art key={file} src={assets + file} className={`absolute max-w-none ${position}`} />)}</span><Art src={assets + '90204298adc56428.svg'} alt="Echo" fallback="Echo" className="max-w-none" /></span>
+  return <Art src={publicFile('echo-logo.png')} alt="Echo" fallback="Echo" className="block h-[25px] w-auto shrink-0 select-none" />
 }
 
 function Signal({ className = '' }: { className?: string }) {
@@ -219,27 +211,10 @@ const plans = [
 const tickerItems = [['screen', '1080p / 60 fps'], ['sound', 'Звук экрана'], ['game', 'Игры с друзьями'], ['film', 'Кино вместе'], ['wave', 'Клипы до 5 минут']] as const
 
 function SignalTicker() {
-  const row = useRef<HTMLDivElement>(null)
-  const [running, setRunning] = useState(false)
-  useEffect(() => {
-    if (!row.current || !('IntersectionObserver' in window) || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
-    const observer = new IntersectionObserver(([entry]) => {
-      if (entry.isIntersecting) { setRunning(true); observer.disconnect() }
-    }, { threshold: 0.4 })
-    observer.observe(row.current)
-    return () => observer.disconnect()
-  }, [])
-  return <div ref={row} className={`${wrap} mt-8 sm:mt-11`}>
+  return <div className={`${wrap} mt-8 sm:mt-11`}>
     <div className="relative isolate grid overflow-hidden rounded-2xl bg-[#151515]">
       <div aria-hidden="true" className={`${grain} -z-10`} />
-      {running && <div aria-hidden="true" className="col-start-1 row-start-1 flex self-center overflow-hidden [mask-image:linear-gradient(to_right,transparent,black_7%,black_93%,transparent)] motion-reduce:hidden">
-        <div className="flex w-max motion-safe:animate-[echo-ticker_4.5s_ease-out_both]" onAnimationEnd={() => setRunning(false)}>
-          {[0, 1].map(copy => <ul key={copy} className="flex min-w-[1200px] shrink-0 items-center justify-around gap-8 whitespace-nowrap pr-8 text-sm font-medium text-white">
-            {tickerItems.map(([icon, text]) => <li key={icon} className="flex items-center gap-2.5"><Icon name={icon} size={19} />{text}</li>)}
-          </ul>)}
-        </div>
-      </div>}
-      <ul className={`col-start-1 row-start-1 flex flex-wrap items-center justify-center gap-x-6 gap-y-3 px-4 py-5 text-sm font-medium text-white sm:gap-x-9 ${running ? 'motion-safe:opacity-0 motion-safe:animate-[echo-ticker-settle_4.5s_linear_both]' : ''}`}>
+      <ul className="flex flex-wrap items-center justify-center gap-x-6 gap-y-3 px-4 py-5 text-sm font-medium text-white sm:gap-x-9">
         {tickerItems.map(([icon, text]) => <li key={icon} className="flex items-center gap-2.5"><Icon name={icon} size={19} />{text}</li>)}
       </ul>
     </div>
@@ -487,8 +462,8 @@ export default function App() {
     <header className={`${wrap} echo-floating-header pt-3 sm:pt-4`} data-hidden={headerHidden}>
       <div className={`echo-header flex min-h-[66px] flex-wrap items-center gap-x-4 gap-y-1 rounded-[22px] border px-3 py-2 sm:px-5 ${modern ? 'border-black/10 bg-white/70' : 'border-white/12 bg-[#181818]/55'}`}>
         <a href="#top" aria-label="Echo — начало страницы" className="inline-flex min-h-11 items-center"><span className={modern ? 'invert' : ''}><Logo /></span></a>
-        <nav aria-label="Разделы лендинга" className={`echo-header-nav flex w-full flex-wrap gap-x-4 text-sm sm:w-auto sm:gap-x-6 lg:gap-x-8 ${modern ? ink : muted}`}>{[['#features', 'Возможности'], ['#hosting', 'Размещение'], ['#roadmap', 'Роадмап']].map(([href, name]) => <a key={href} href={href} className={`inline-flex min-h-11 items-center ${modern ? 'hover:text-black' : 'hover:text-white'}`}>{name}</a>)}</nav>
-        <a href={modern ? '#waitlist' : '#hero-waitlist'} className={`echo-header-cta ${modern ? lightOutline : 'inline-flex min-h-11 items-center gap-2 rounded-full border border-white/20 bg-[#171717] px-3.5 text-sm hover:bg-[#2b2b2b] sm:px-4'}`}>Записаться на бету <Icon name="upRight" size={15} /></a>
+        <nav aria-label="Разделы лендинга" className={`echo-header-nav flex w-full flex-wrap gap-1 text-sm sm:w-auto sm:gap-1.5 ${modern ? ink : muted}`}>{[['#features', 'Возможности'], ['#hosting', 'Размещение'], ['#roadmap', 'Роадмап']].map(([href, name]) => <a key={href} href={href} className={`inline-flex min-h-11 items-center rounded-full px-3.5 transition-colors duration-200 ${modern ? 'hover:bg-black/[0.05] hover:text-black' : 'hover:bg-white/[0.06] hover:text-white'}`}>{name}</a>)}</nav>
+        <a href={modern ? '#waitlist' : '#hero-waitlist'} className={`echo-header-cta ${modern ? lightOutline : 'inline-flex min-h-11 items-center gap-2 rounded-full border border-white/20 bg-[#171717] px-3.5 text-sm hover:bg-[#2b2b2b] sm:px-4'}`}>Записаться на бету <Icon name="arrow" size={15} /></a>
       </div>
     </header>
     <main className={refined ? '' : 'grayscale'}>
@@ -505,10 +480,6 @@ export default function App() {
             <h1 id="hero-title" className="text-[clamp(2.6rem,8.2vw,7.1rem)] leading-[.94] font-semibold tracking-[-.075em] text-balance">{ru('Смотрите и играйте')} <span className="text-[#ccc]">вместе</span></h1>
             <p className={`mx-auto mt-5 max-w-[550px] text-base leading-relaxed sm:text-lg ${muted}`}>{ru('Показывайте друзьям игры и фильмы в 1080p при 60 кадрах в секунду. Они услышат и звук экрана, и ваш голос.')}</p>
             <div id="hero-waitlist" className="scroll-mt-24"><Waitlist centered /></div>
-            <div className="mt-4 flex flex-wrap justify-center gap-x-5 gap-y-1">
-              <a href="#demo" className="inline-flex min-h-11 items-center gap-2 text-sm font-medium text-[#d5d5d5] hover:text-white"><Icon name="play" size={16} /> Смотреть демо</a>
-              <a href="#hosting" className="inline-flex min-h-11 items-center gap-2 text-sm font-medium text-[#b9b9b9] hover:text-white">Варианты размещения <Icon name="down" size={16} /></a>
-            </div>
           </div>
           <StreamDemo key={version} color={refined} />
         </div>
