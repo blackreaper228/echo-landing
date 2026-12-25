@@ -78,8 +78,24 @@ function TelegramIcon({ size = 20 }: { size?: number }) {
   </svg>
 }
 
-function BotCta({ href, className = '' }: { href: string; className?: string }) {
-  return <a href={href} target="_blank" rel="noopener noreferrer" className={`echo-cta-btn ${className}`}>
+const yandexMetrikaId = 115708393
+
+declare global {
+  interface Window {
+    ym?: (id: number, method: string, ...args: unknown[]) => void
+  }
+}
+
+function trackBotClick(placement: string) {
+  try {
+    window.ym?.(yandexMetrikaId, 'reachGoal', 'bot_click', { placement })
+  } catch {
+    // Ignore analytics errors if blocked.
+  }
+}
+
+function BotCta({ href, placement = 'default', className = '' }: { href: string; placement?: string; className?: string }) {
+  return <a href={href} target="_blank" rel="noopener noreferrer" onClick={() => trackBotClick(placement)} className={`echo-cta-btn ${className}`}>
     <span className="echo-cta-icon"><TelegramIcon size={19} /></span>
     <span>Хочу в бета-тест</span>
   </a>
@@ -752,7 +768,7 @@ function BetaModal({ botUrl, onClose }: { botUrl: string; onClose: () => void })
             {ru('Залетай в бота, чтобы попасть в первую волну беты. Пришлём уведомление о запуске')}
           </p>
           <div className="mt-6 flex justify-center">
-            <BotCta href={botUrl} />
+            <BotCta href={botUrl} placement="demo_modal" />
           </div>
         </div>
       </div>
@@ -774,7 +790,7 @@ export default function App() {
       <div className={`echo-header relative flex min-h-[66px] flex-wrap items-center gap-x-4 gap-y-1 rounded-[32px] border px-4 py-2 sm:rounded-full sm:pr-2 sm:pl-6 lg:justify-between ${modern ? 'border-black/10 bg-white/70' : 'border-white/12 bg-[#141417]/65'}`}>
         <a href="#top" aria-label="Echo — начало страницы" className="inline-flex min-h-11 items-center"><span className={modern ? 'invert' : ''}><Logo /></span></a>
         <nav aria-label="Разделы лендинга" className={`echo-header-nav flex w-full flex-wrap justify-center gap-1 text-sm sm:w-auto sm:gap-1.5 lg:absolute lg:left-1/2 lg:-translate-x-1/2 ${modern ? ink : muted}`}>{[['#features', 'Возможности'], ['#hosting', 'Размещение'], ['#roadmap', 'Роадмап']].map(([href, name]) => <a key={href} href={href} className={`inline-flex min-h-11 items-center rounded-full px-3.5 ${modern ? 'hover:bg-black/[0.05] hover:text-black' : 'hover:bg-white/[0.06] hover:text-white'}`}>{name}</a>)}</nav>
-        <BotCta href={botUrl} className="echo-header-cta" />
+        <BotCta href={botUrl} placement="header" className="echo-header-cta" />
       </div>
     </header>
     <main className={refined ? '' : 'grayscale'}>
@@ -789,7 +805,7 @@ export default function App() {
             <h1 id="hero-title" className="text-[clamp(2.35rem,5.4vw,4.75rem)] leading-[1.02] font-semibold tracking-[-.055em] text-balance">{ru('Смотрите и играйте')} <span className="text-[#ccc]">вместе</span></h1>
             <p className={`mx-auto mt-6 max-w-[560px] text-base leading-relaxed sm:mt-7 sm:text-lg ${muted}`}>{ru('Чёткие трансляции в 1080p 60fps, которые просто работают. Записывайтесь в первую волну беты в нашем боте')}</p>
             <div id="hero-waitlist" className="mt-8 flex justify-center scroll-mt-24 sm:mt-10">
-              <BotCta href={botUrl} />
+              <BotCta href={botUrl} placement="hero" />
             </div>
           </div>
           <StreamDemo key={version} color={refined} onFeatureClick={() => setBetaModalOpen(true)} />
@@ -803,7 +819,7 @@ export default function App() {
             <h2 className="text-[clamp(2.15rem,5.4vw,3.8rem)] leading-[1.04] font-semibold tracking-[-.055em]">{ru('Залетай в бету первым')}</h2>
             <p className="mt-4 text-base text-[#ddd]">{ru('Расскажем в нашем Telegram-боте, когда можно будет попробовать Echo')}</p>
             <div className="mt-7">
-              <BotCta href={botUrl} />
+              <BotCta href={botUrl} placement="waitlist" />
             </div>
           </div>
           {!modern && <div aria-hidden="true" className="pointer-events-none relative -mx-6 mt-4 -mb-12 h-[280px] overflow-hidden sm:-mx-12 sm:-mb-15 md:absolute md:top-1/2 md:right-[-140px] md:m-0 md:h-[740px] md:w-[755px] md:-translate-y-1/2 md:overflow-visible lg:h-[811px] lg:w-[827px]">
