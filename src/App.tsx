@@ -196,22 +196,13 @@ function Avatar({ src, letter }: { src: string; letter: string }) {
   return <Art src={assets + src} className="size-8 rounded-full border border-white/20 object-cover sm:size-10" fallback={letter} />
 }
 
-function StreamDemo({ compact = false, color = false }: { compact?: boolean; color?: boolean }) {
+function StreamDemo({ compact = false, color = false, onFeatureClick }: { compact?: boolean; color?: boolean; onFeatureClick?: () => void }) {
   const [scene, setScene] = useState(0)
   const [playing, setPlaying] = useState(false)
   const [started, setStarted] = useState(false)
-  const [mutedAudio, setMutedAudio] = useState(false)
-  const [micOn, setMicOn] = useState(true)
-  const [cameraOn, setCameraOn] = useState(false)
-  const [cameraPending, setCameraPending] = useState(false)
-  const [cameraNotice, setCameraNotice] = useState('')
   const [status, setStatus] = useState('')
   const [failed, setFailed] = useState(false)
   const media = useRef<HTMLVideoElement>(null)
-  const cameraVideo = useRef<HTMLVideoElement>(null)
-  const cameraStream = useRef<MediaStream | null>(null)
-  const mounted = useRef(true)
-  const noticeTimer = useRef<number | null>(null)
   const active = scenes[scene]
   const route = publicFile(active.id === 'scene' ? 'echo-gaming-demo' : 'echo-cinema-demo')
   const poster = `${route}.webp`
@@ -222,76 +213,6 @@ function StreamDemo({ compact = false, color = false }: { compact?: boolean; col
   const callIcon = 'inline-flex transition-transform duration-150 motion-safe:group-hover:scale-110'
 
   useEffect(() => { if (media.current) media.current.volume = 0.75 }, [scene, failed])
-
-  const stopCamera = () => {
-    if (cameraStream.current) {
-      cameraStream.current.getTracks().forEach(track => track.stop())
-      cameraStream.current = null
-    }
-    if (cameraVideo.current) cameraVideo.current.srcObject = null
-    setCameraOn(false)
-  }
-
-  const showCameraNotice = (text: string) => {
-    setCameraNotice(text)
-    setStatus(text)
-    if (noticeTimer.current !== null) window.clearTimeout(noticeTimer.current)
-    noticeTimer.current = window.setTimeout(() => setCameraNotice(''), 3500)
-  }
-
-  useEffect(() => {
-    mounted.current = true
-    return () => {
-      mounted.current = false
-      if (noticeTimer.current !== null) window.clearTimeout(noticeTimer.current)
-      if (cameraStream.current) {
-        cameraStream.current.getTracks().forEach(track => track.stop())
-        cameraStream.current = null
-      }
-    }
-  }, [])
-
-  useEffect(() => {
-    const video = cameraVideo.current
-    const stream = cameraStream.current
-    if (!cameraOn || !video || !stream) return
-    video.srcObject = stream
-    void video.play().catch(() => {})
-  }, [cameraOn])
-
-  async function toggleCamera() {
-    if (cameraPending) return
-    if (cameraOn) {
-      stopCamera()
-      setStatus('Камера выключена')
-      return
-    }
-    if (!navigator.mediaDevices?.getUserMedia) {
-      showCameraNotice('Камера недоступна в этом браузере')
-      return
-    }
-    setCameraPending(true)
-    setCameraNotice('')
-    try {
-      const stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'user' }, audio: false })
-      if (!mounted.current) {
-        stream.getTracks().forEach(track => track.stop())
-        return
-      }
-      cameraStream.current = stream
-      const [track] = stream.getVideoTracks()
-      if (track) track.addEventListener('ended', () => { if (mounted.current) stopCamera() }, { once: true })
-      setCameraOn(true)
-      setStatus('Камера включена')
-    } catch (error) {
-      const name = error instanceof DOMException ? error.name : ''
-      if (name === 'NotAllowedError' || name === 'PermissionDeniedError') showCameraNotice('Доступ к камере отклонён')
-      else if (name === 'NotFoundError' || name === 'DevicesNotFoundError') showCameraNotice('Камера не найдена')
-      else showCameraNotice('Не удалось включить камеру')
-    } finally {
-      if (mounted.current) setCameraPending(false)
-    }
-  }
 
   async function play() {
     if (!media.current) return
@@ -310,7 +231,7 @@ function StreamDemo({ compact = false, color = false }: { compact?: boolean; col
       <div className={`grid gap-2.5 px-2.5 sm:px-3 ${compact ? '' : 'sm:grid-cols-[minmax(0,1fr)_155px] lg:grid-cols-[minmax(0,1fr)_186px]'}`}>
         <div className={`relative isolate aspect-[16/9] overflow-hidden rounded-[14px] border border-white/10 bg-[#101010] ${color ? '' : 'grayscale'}`}>
           {(!started || failed) && <Art key={route} src={poster} fallback="Предпросмотр трансляции" className="absolute inset-0 size-full object-cover" />}
-          {!failed && <video key={route} ref={media} aria-label={`${active.name}: демо трансляции`} className="absolute inset-0 size-full object-cover motion-safe:transition-opacity" style={{ opacity: started ? 1 : 0 }} src={`${route}.mp4`} poster={poster} preload="none" playsInline muted={mutedAudio} onPlaying={() => { setStatus(''); setStarted(true); setPlaying(true) }} onPause={() => setPlaying(false)} onEnded={event => { event.currentTarget.currentTime = 0; setPlaying(false); setStarted(false) }} onError={() => { setFailed(true); setPlaying(false); setStatus('Видео недоступно. Показан кадр трансляции.') }} />}
+          {!failed && <video key={route} ref={media} aria-label={`${active.name}: демо трансляции`} className="absolute inset-0 size-full object-cover motion-safe:transition-opacity" style={{ opacity: started ? 1 : 0 }} src={`${route}.mp4`} poster={poster} preload="none" playsInline onPlaying={() => { setStatus(''); setStarted(true); setPlaying(true) }} onPause={() => setPlaying(false)} onEnded={event => { event.currentTarget.currentTime = 0; setPlaying(false); setStarted(false) }} onError={() => { setFailed(true); setPlaying(false); setStatus('Видео недоступно. Показан кадр трансляции.') }} />}
           <div className="pointer-events-none absolute inset-x-0 top-0 h-23 bg-gradient-to-b from-black/75 to-transparent" />
           <div className="pointer-events-none relative z-10 flex flex-wrap justify-between gap-1.5 p-2.5 sm:p-3.5">
             <span className="flex items-center gap-1.5 rounded-full bg-[#181818] px-2.5 py-1.5 text-xs font-medium text-white"><span className="size-1.5 rounded-full bg-[#e0e0e0]" /> ДЕМО</span>
@@ -321,36 +242,32 @@ function StreamDemo({ compact = false, color = false }: { compact?: boolean; col
           </button>}
         </div>
         {!compact && <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-1 sm:grid-rows-2">
-          {[['82e146ff71d1fc7b.png', 'Вы', 'В'], ['d2771405eb34c0b8.png', 'zaum', 'Z']].map(([image, name, letter], i) => {
-            const showSelfCam = i === 0 && cameraOn
-            return <div key={name} className={`relative flex min-h-16 items-center gap-2 overflow-hidden rounded-[14px] border bg-[#212121] p-2 sm:min-h-0 sm:justify-center ${i || cameraOn ? 'border-[#6eaf97]/70' : 'border-white/12'}`}>
-              {showSelfCam ? <>
-                <video ref={cameraVideo} autoPlay playsInline muted aria-label="Ваша камера" className="absolute inset-0 size-full -scale-x-100 object-cover" />
-                <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 bottom-0 h-14 bg-gradient-to-t from-black/70 via-black/20 to-transparent" />
-              </> : <Avatar src={image} letter={letter} />}
-              <span className="relative z-10 text-sm text-white sm:absolute sm:bottom-2.5 sm:left-3">{name}</span>
-              <span className={`relative z-10 ml-auto grid size-6 place-items-center rounded-full sm:absolute sm:bottom-2 sm:right-2 ${i || micOn ? 'bg-[#9ddbc1] text-[#141414]' : 'bg-white/10 text-white'}`}><Icon name={i || micOn ? 'mic' : 'micOff'} size={13} /></span>
-            </div>
-          })}
+          {[['82e146ff71d1fc7b.png', 'Вы', 'В'], ['d2771405eb34c0b8.png', 'zaum', 'Z']].map(([image, name, letter], i) => <div key={name} className={`relative flex min-h-16 items-center gap-2 rounded-[14px] border bg-[#212121] p-2 sm:min-h-0 sm:justify-center ${i ? 'border-[#6eaf97]/70' : 'border-white/12'}`}>
+            <Avatar src={image} letter={letter} /><span className="text-sm text-white sm:absolute sm:bottom-2.5 sm:left-3">{name}</span><span className="ml-auto grid size-6 place-items-center rounded-full bg-[#9ddbc1] text-[#141414] sm:absolute sm:bottom-2 sm:right-2"><Icon name="mic" size={13} /></span>
+          </div>)}
         </div>}
       </div>
-      <div className="relative p-2.5 sm:px-5 sm:py-3">
+      <div className="p-2.5 sm:px-5 sm:py-3">
         <div role="group" aria-label="Управление звонком Echo" className="mx-auto flex w-fit flex-wrap items-center justify-center gap-2.5 rounded-[28px] bg-[#141315] p-3 sm:rounded-full">
-          <button type="button" title="Микрофон" aria-label="Микрофон" aria-pressed={micOn} className={`${callBtn} ${micOn ? callNeutral : callDanger}`} onClick={() => { setMicOn(!micOn); setStatus(`Микрофон: ${micOn ? 'выкл.' : 'вкл.'} · только в демо`) }}><span className={callIcon}><Icon name={micOn ? 'mic' : 'micOff'} size={20} /></span></button>
-          <button type="button" title="Звук экрана" aria-label="Звук экрана" aria-pressed={!mutedAudio} className={`${callBtn} ${mutedAudio ? callDanger : callNeutral}`} onClick={() => setMutedAudio(!mutedAudio)}><span className={callIcon}><Icon name={mutedAudio ? 'mute' : 'sound'} size={20} /></span></button>
-          <button type="button" title={cameraOn ? 'Выключить камеру' : 'Включить камеру'} aria-label={cameraOn ? 'Выключить камеру' : 'Включить камеру'} aria-pressed={cameraOn} disabled={cameraPending} className={`${callBtn} ${cameraOn ? callActive : callNeutral} disabled:opacity-60`} onClick={() => { void toggleCamera() }}><span className={callIcon}><Icon name={cameraOn ? 'camera' : 'cameraOff'} size={20} /></span></button>
-          <button type="button" title="Демонстрация экрана" aria-label="Демонстрация экрана" aria-pressed="true" className={`${callBtn} ${callActive}`}><span className={callIcon}><Icon name="screen" size={20} /></span></button>
-          {([['settings', 'Настройки'], ['masks', 'Маска голоса'], ['soundpad', 'Саундпад'], ['film', 'Клипы']] as const).map(([id, label]) => (
-            <button key={id} type="button" title={label} aria-label={label} className={`${callBtn} ${callNeutral} ${id === 'masks' ? 'echo-landing-mask-btn overflow-hidden' : ''}`}>
-              <span className={id === 'masks' ? 'inline-flex' : callIcon}>
-                {id === 'masks' ? <LottieHoverIcon name="mask" /> : <Icon name={id} size={20} />}
+          <button type="button" title="Микрофон" aria-label="Микрофон" data-tone="neutral" className={`echo-demo-btn ${callBtn} overflow-hidden ${callNeutral}`} onClick={onFeatureClick}><span className="inline-flex"><LottieHoverIcon name="mute" mode="toggle" /></span></button>
+          <button type="button" title="Звук экрана" aria-label="Звук экрана" data-tone="neutral" className={`echo-demo-btn ${callBtn} overflow-hidden ${callNeutral}`} onClick={onFeatureClick}><span className="inline-flex"><LottieHoverIcon name="sound" /></span></button>
+          <button type="button" title="Камера" aria-label="Камера" data-tone="neutral" className={`echo-demo-btn ${callBtn} overflow-hidden ${callNeutral}`} onClick={onFeatureClick}><span className="inline-flex"><LottieHoverIcon name="cameraOff" mode="toggle" /></span></button>
+          <button type="button" title="Демонстрация экрана" aria-label="Демонстрация экрана" aria-pressed="true" data-tone="active" className={`echo-demo-btn ${callBtn} overflow-hidden ${callActive}`} onClick={onFeatureClick}><span className="inline-flex"><LottieHoverIcon name="screen" /></span></button>
+          {([
+            ['settings', 'Настройки', 'settings'],
+            ['masks', 'Маска голоса', 'mask'],
+            ['soundpad', 'Саундпад', 'micro'],
+            ['film', 'Клипы', null],
+          ] as const).map(([id, label, lottie]) => (
+            <button key={id} type="button" title={label} aria-label={label} data-tone="neutral" className={`echo-demo-btn ${callBtn} ${callNeutral} ${lottie ? 'overflow-hidden' : ''}`} onClick={onFeatureClick}>
+              <span className={lottie ? 'inline-flex' : callIcon}>
+                {lottie ? <LottieHoverIcon name={lottie} /> : <Icon name={id} size={20} />}
               </span>
             </button>
           ))}
           <span aria-hidden="true" className="mx-1.5 hidden h-9 w-px shrink-0 bg-[#28282b] sm:block" />
-          <button type="button" title="Завершить звонок" aria-label="Завершить звонок" className={`${callBtn} ${callDanger}`}><span className={callIcon}><Icon name="hangup" size={20} /></span></button>
+          <button type="button" title="Завершить звонок" aria-label="Завершить звонок" data-tone="danger" className={`echo-demo-btn ${callBtn} overflow-hidden ${callDanger}`} onClick={onFeatureClick}><span className="inline-flex"><LottieHoverIcon name="leave" /></span></button>
         </div>
-        {cameraNotice && <p className="mt-2 text-center text-xs text-[#a1a1aa]">{cameraNotice}</p>}
       </div>
     </div>
     {status && <span className="sr-only" role="status">{status}</span>}
@@ -378,7 +295,7 @@ const tickerItems = [['screen', '1080p / 60fps'], ['sound', 'Звук без\u00
 
 function SignalTicker() {
   return <div className={`${wrap} mt-8 sm:mt-11`}>
-    <div className="relative isolate grid overflow-hidden rounded-2xl bg-[#151515]">
+    <div className="relative isolate grid overflow-hidden rounded-2xl border border-white/11 bg-[#151515]">
       <ul className="flex flex-wrap items-center justify-center gap-x-6 gap-y-3 px-4 py-5 text-sm font-medium text-white sm:gap-x-9">
         {tickerItems.map(([icon, text]) => <li key={icon} className="flex items-center gap-2.5"><Icon name={icon} size={19} />{text}</li>)}
       </ul>
@@ -477,9 +394,21 @@ const roadmapEndPauseMs = 2800
 
 function ScheduleRoadmap() {
   const [selected, setSelected] = useState(0)
+  const [prevSelected, setPrevSelected] = useState<number | null>(null)
+  const [slideDir, setSlideDir] = useState<1 | -1>(1)
+  const [slideKey, setSlideKey] = useState(0)
   const [cycle, setCycle] = useState(0)
   const [inView, setInView] = useState(false)
   const sectionRef = useRef<HTMLElement>(null)
+
+  const selectStep = (next: number, dir?: 1 | -1) => {
+    setCycle(c => c + 1)
+    if (next === selected) return
+    setPrevSelected(selected)
+    setSlideDir(dir ?? (next > selected ? 1 : -1))
+    setSlideKey(k => k + 1)
+    setSelected(next)
+  }
 
   useEffect(() => {
     if (!sectionRef.current || !('IntersectionObserver' in window)) { setInView(true); return }
@@ -492,8 +421,7 @@ function ScheduleRoadmap() {
     if (!inView || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
     const isLast = selected === progress.length - 1
     const timer = window.setTimeout(() => {
-      setSelected(prev => (prev + 1) % progress.length)
-      setCycle(c => c + 1)
+      selectStep((selected + 1) % progress.length, 1)
     }, roadmapFillMs + (isLast ? roadmapEndPauseMs : 0))
     return () => window.clearTimeout(timer)
   }, [selected, cycle, inView])
@@ -512,23 +440,31 @@ function ScheduleRoadmap() {
           const completed = i < selected
           const lit = active || completed
           return <li key={name}>
-            <button type="button" aria-controls="schedule-detail" aria-pressed={active} onClick={() => { setSelected(i); setCycle(c => c + 1) }} className="group grid min-h-14 w-full grid-cols-[minmax(0,1fr)_auto] items-center gap-3 rounded-lg px-3 text-left transition-colors duration-200 hover:bg-white/8 focus-visible:outline-offset-[-3px] aria-pressed:bg-white/10 sm:px-4 md:min-h-16 md:grid-cols-[minmax(15rem,.85fr)_2fr]">
+            <button type="button" aria-controls="schedule-detail" aria-pressed={active} onClick={() => selectStep(i)} className="group grid min-h-14 w-full grid-cols-[minmax(0,1fr)_auto] items-center gap-3 rounded-lg px-3 text-left transition-colors duration-200 hover:bg-white/8 focus-visible:outline-offset-[-3px] aria-pressed:bg-white/10 sm:px-4 md:min-h-16 md:grid-cols-[minmax(15rem,.85fr)_2fr]">
               <span className={`flex min-w-0 items-center gap-2.5 font-['Onest:Medium',Onest,sans-serif] text-sm font-medium transition-colors duration-300 sm:text-base ${active ? 'text-white' : completed ? 'text-[#e5e5e5]' : 'text-[#666] group-hover:text-[#a8a8a8]'}`}><span className={`transition-colors duration-300 ${active ? 'text-white' : completed ? 'text-[#d8d8d8]' : 'text-[#555] group-hover:text-[#9a9a9a]'}`}><Icon name={milestoneIcons[i]} size={19} /></span>{name}</span>
               <span aria-hidden="true" className={`transition-colors duration-300 md:hidden ${lit ? 'text-white' : 'text-[#555]'}`}><Icon name="chevron" /></span>
               <span aria-hidden="true" className="relative hidden h-full grid-cols-4 items-center border-x border-white/12 md:grid">
                 <span className="pointer-events-none absolute inset-0 grid grid-cols-4">{milestoneIcons.map(icon => <span key={icon} className="border-r border-white/12 last:border-0" />)}</span>
                 <span className="relative mx-1.5 h-4 sm:mx-2" style={{ gridColumn: i + 1 }}>
-                  {completed && <span className="block size-full rounded-[4px] bg-white/35" />}
-                  {active && <span key={`${i}-${cycle}`} className={`block h-full rounded-[4px] bg-[#ededed] ${inView ? 'motion-safe:animate-[echo-schedule_3.6s_linear_forwards]' : 'w-full'}`} />}
+                  {completed && <span className="block size-full rounded-full bg-white/35" />}
+                  {active && <span key={`${i}-${cycle}`} className={`block h-full rounded-full bg-[#ededed] ${inView ? 'motion-safe:animate-[echo-schedule_3.6s_linear_forwards]' : 'w-full'}`} />}
                 </span>
               </span>
             </button>
           </li>
         })}
       </ol>
-      <div id="schedule-detail" role="status" aria-atomic="true" className="mt-2.5 flex min-h-[90px] items-start gap-3 rounded-xl border border-white/12 bg-white/5 p-3.5 sm:mt-4 sm:p-5">
-        <span className="font-mono text-sm text-[#ccc]">{String(selected + 1).padStart(2, '0')} / 04</span>
-        <div><p className="text-base font-semibold">{progress[selected][0]}</p><p className="mt-1 text-sm text-[#ccc]">{ru(progress[selected][1])}</p></div>
+      <div id="schedule-detail" role="status" aria-atomic="true" className="mt-2.5 grid min-h-[90px] overflow-hidden rounded-xl border border-white/12 bg-white/5 p-3.5 sm:mt-4 sm:p-5">
+        {prevSelected !== null && (
+          <div key={`out-${slideKey}`} aria-hidden="true" className={`pointer-events-none col-start-1 row-start-1 flex items-start gap-3 ${slideDir === 1 ? 'echo-slide-out-up' : 'echo-slide-out-down'}`}>
+            <span className="text-sm leading-6 font-medium tabular-nums text-[#ccc]">{String(prevSelected + 1).padStart(2, '0')} / 04</span>
+            <div><p className="text-base font-semibold">{progress[prevSelected][0]}</p><p className="mt-1 text-sm text-[#ccc]">{ru(progress[prevSelected][1])}</p></div>
+          </div>
+        )}
+        <div key={`in-${slideKey}`} className={`col-start-1 row-start-1 flex items-start gap-3 ${slideKey > 0 ? (slideDir === 1 ? 'echo-slide-in-up' : 'echo-slide-in-down') : ''}`}>
+          <span className="text-sm leading-6 font-medium tabular-nums text-[#ccc]">{String(selected + 1).padStart(2, '0')} / 04</span>
+          <div><p className="text-base font-semibold">{progress[selected][0]}</p><p className="mt-1 text-sm text-[#ccc]">{ru(progress[selected][1])}</p></div>
+        </div>
       </div>
     </div>
   </section>
@@ -767,15 +703,74 @@ function OverlayScrollbar() {
   )
 }
 
+function BetaModal({ botUrl, onClose }: { botUrl: string; onClose: () => void }) {
+  useEffect(() => {
+    const prevOverflow = document.body.style.overflow
+    document.body.style.overflow = 'hidden'
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') onClose()
+    }
+    window.addEventListener('keydown', onKeyDown)
+    return () => {
+      document.body.style.overflow = prevOverflow
+      window.removeEventListener('keydown', onKeyDown)
+    }
+  }, [onClose])
+
+  return (
+    <div
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="beta-modal-title"
+      className="echo-modal-backdrop fixed inset-0 z-[100] grid place-items-center overflow-y-auto bg-black/72 p-4 backdrop-blur-md"
+      onClick={onClose}
+    >
+      <div
+        className="echo-modal-card relative isolate flex min-h-[490px] w-full max-w-[480px] flex-col justify-end overflow-hidden rounded-[24px] border border-white/14 bg-[#0c0c0e] text-white shadow-[0_32px_90px_rgba(0,0,0,.75)] sm:min-h-[520px]"
+        onClick={event => event.stopPropagation()}
+      >
+        <button
+          type="button"
+          aria-label="Закрыть окно"
+          onClick={onClose}
+          className="absolute top-3.5 right-3.5 z-20 grid size-9 place-items-center rounded-full border border-white/12 bg-black/45 text-[#ccc] backdrop-blur-sm transition-colors hover:bg-white/12 hover:text-white"
+        >
+          <X aria-hidden="true" size={18} />
+        </button>
+        <div aria-hidden="true" className="pointer-events-none absolute inset-0 overflow-hidden">
+          <Art
+            src={publicFile('echo-waitlist-art.png')}
+            className="absolute top-[-14%] left-1/2 h-[82%] w-auto max-w-none -translate-x-1/2 mix-blend-lighten sm:top-[-13%] sm:h-[84%]"
+          />
+          <div className="absolute inset-0 bg-gradient-to-t from-[#0c0c0e] via-[#0c0c0e]/85 via-[44%] to-transparent" />
+        </div>
+        <div className="relative z-10 px-6 pt-24 pb-8 text-center sm:px-8 sm:pb-9">
+          <h2 id="beta-modal-title" className="whitespace-nowrap text-[clamp(1.2rem,5.2vw,1.65rem)] leading-[1.1] font-semibold tracking-[-.045em]">
+            {ru('Руки чешутся попробовать?')}
+          </h2>
+          <p className={`mx-auto mt-3 max-w-sm text-sm leading-relaxed sm:text-base ${muted}`}>
+            {ru('Залетай в бота, чтобы попасть в первую волну беты. Пришлём уведомление о запуске')}
+          </p>
+          <div className="mt-6 flex justify-center">
+            <BotCta href={botUrl} />
+          </div>
+        </div>
+      </div>
+    </div>
+  )
+}
+
 export default function App() {
   const version = '1.1' as string
   const modern = false
   const refined = true
   const botUrl = getTelegramBotUrl()
+  const [betaModalOpen, setBetaModalOpen] = useState(false)
 
   return <div id="top" className={`min-h-screen overflow-x-clip pb-15 ${modern ? 'bg-[#fafafa] text-[#171717] [color-scheme:light]' : 'bg-[#09090b] text-[#f5f5f5]'}`}>
     <OverlayScrollbar />
-    <header className={`${wrap} echo-floating-header pt-3 sm:pt-4`}>
+    {betaModalOpen && <BetaModal botUrl={botUrl} onClose={() => setBetaModalOpen(false)} />}
+    <header className="mx-auto w-full max-w-[1300px] px-4 sm:px-8 echo-floating-header pt-3 sm:pt-4">
       <div className={`echo-header relative flex min-h-[66px] flex-wrap items-center gap-x-4 gap-y-1 rounded-[32px] border px-4 py-2 sm:rounded-full sm:pr-2 sm:pl-6 lg:justify-between ${modern ? 'border-black/10 bg-white/70' : 'border-white/12 bg-[#141417]/65'}`}>
         <a href="#top" aria-label="Echo — начало страницы" className="inline-flex min-h-11 items-center"><span className={modern ? 'invert' : ''}><Logo /></span></a>
         <nav aria-label="Разделы лендинга" className={`echo-header-nav flex w-full flex-wrap justify-center gap-1 text-sm sm:w-auto sm:gap-1.5 lg:absolute lg:left-1/2 lg:-translate-x-1/2 ${modern ? ink : muted}`}>{[['#features', 'Возможности'], ['#hosting', 'Размещение'], ['#roadmap', 'Роадмап']].map(([href, name]) => <a key={href} href={href} className={`inline-flex min-h-11 items-center rounded-full px-3.5 ${modern ? 'hover:bg-black/[0.05] hover:text-black' : 'hover:bg-white/[0.06] hover:text-white'}`}>{name}</a>)}</nav>
@@ -797,7 +792,7 @@ export default function App() {
               <BotCta href={botUrl} />
             </div>
           </div>
-          <StreamDemo key={version} color={refined} />
+          <StreamDemo key={version} color={refined} onFeatureClick={() => setBetaModalOpen(true)} />
         </div>
       </section>}
       {refined && <SignalTicker />}

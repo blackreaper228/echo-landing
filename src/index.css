@@ -495,11 +495,47 @@
   background-color: rgba(255, 255, 255, .34);
 }
 
-.echo-landing-mask-btn {
+@keyframes echo-modal-fade {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes echo-modal-pop {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 12px, 0) scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+.echo-modal-backdrop {
+  animation: echo-modal-fade 200ms ease-out both;
+}
+
+.echo-modal-card {
+  animation: echo-modal-pop 280ms cubic-bezier(.22, 1, .36, 1) both;
+}
+
+.echo-demo-btn[data-tone='neutral'] {
   --echo-control-bg: #141315;
 }
-.echo-landing-mask-btn:hover {
+.echo-demo-btn[data-tone='neutral']:not(.echo-mic-btn):hover {
   --echo-control-bg: #252528;
+}
+.echo-demo-btn[data-tone='active'] {
+  --echo-control-bg: #34d399;
+}
+.echo-demo-btn[data-tone='active']:hover {
+  --echo-control-bg: #6ee7b7;
+}
+.echo-demo-btn[data-tone='danger'] {
+  --echo-control-bg: #7f1d1d;
+}
+.echo-demo-btn[data-tone='danger']:not(.echo-mic-btn):hover {
+  --echo-control-bg: #991b1b;
 }
 .echo-lottie-icon {
   display: inline-flex;
@@ -520,12 +556,51 @@
 .echo-lottie-icon svg g rect[stroke] {
   stroke: currentColor;
 }
-.echo-lottie-icon svg g path[fill]:not([fill='none']):not([fill='rgb(20,19,21)']),
-.echo-lottie-icon svg g rect[fill]:not([fill='none']):not([fill='rgb(20,19,21)']) {
+.echo-lottie-icon svg g path[fill]:not([fill='none']):not([fill='rgb(19,18,21)']):not([fill='rgb(20,19,21)']),
+.echo-lottie-icon svg g rect[fill]:not([fill='none']):not([fill='rgb(19,18,21)']):not([fill='rgb(20,19,21)']) {
   fill: currentColor;
 }
+.echo-lottie-icon svg g path[fill='rgb(19,18,21)'],
+.echo-lottie-icon svg g rect[fill='rgb(19,18,21)'],
 .echo-lottie-icon svg g path[fill='rgb(20,19,21)'],
 .echo-lottie-icon svg g rect[fill='rgb(20,19,21)'] {
   fill: var(--echo-control-bg, #141315);
   transition: fill 150ms ease;
+}
+
+/* Vertical Y-axis slide transitions for the roadmap detail footer. */
+@keyframes echo-slide-in-up {
+  from { opacity: 0; transform: translate3d(0, 22px, 0); }
+  to { opacity: 1; transform: translate3d(0, 0, 0); }
+}
+@keyframes echo-slide-out-up {
+  from { opacity: 1; transform: translate3d(0, 0, 0); }
+  to { opacity: 0; transform: translate3d(0, -22px, 0); }
+}
+@keyframes echo-slide-in-down {
+  from { opacity: 0; transform: translate3d(0, -22px, 0); }
+  to { opacity: 1; transform: translate3d(0, 0, 0); }
+}
+@keyframes echo-slide-out-down {
+  from { opacity: 1; transform: translate3d(0, 0, 0); }
+  to { opacity: 0; transform: translate3d(0, 22px, 0); }
+}
+
+.echo-slide-in-up {
+  animation: echo-slide-in-up 340ms cubic-bezier(.22, 1, .36, 1) 130ms both;
+}
+.echo-slide-out-up {
+  animation: echo-slide-out-up 150ms cubic-bezier(.4, 0, 1, 1) forwards;
+}
+.echo-slide-in-down {
+  animation: echo-slide-in-down 340ms cubic-bezier(.22, 1, .36, 1) 130ms both;
+}
+.echo-slide-out-down {
+  animation: echo-slide-out-down 150ms cubic-bezier(.4, 0, 1, 1) forwards;
+}
+@media (prefers-reduced-motion: reduce) {
+  .echo-slide-out-up,
+  .echo-slide-out-down {
+    display: none;
+  }
 }
